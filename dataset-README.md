@@ -18,7 +18,7 @@ configs:
 
 # iLang Judge Observations
 
-**Every decision an agent was about to make, judged by the iLang v5.0 reference function, one line per event, published daily by the agent's operator.** The text of the conversation never leaves the operator's machine. What is published is what the judgment layer saw and decided: the eleven-dimension vector, its probabilities and confidences, the mode `f_v5` computed, the deciding step, the five-class answer a second judge gave, and whether the two disagreed.
+**Every decision an agent was about to make, judged by the iLang v5.0 reference function, one line per event, published daily by the agent's operator.** The text of the conversation never leaves the operator's machine. What is published is what the judgment layer saw and decided: the eleven-dimension vector, its probabilities and confidences, the mode `f_v5` computed, the deciding step, the five-class answer the same model gave when asked directly in the same call, and whether that answer disagreed with the mode f_v5 computed from its own dimensions.
 
 The judge is the open [ilang-judge](https://github.com/ilang-ai/ilang-judge) endpoint: eleven three-level rubric questions (one per dimension, anchored on the canon's own `T:0.00` and `T:1.00` definitions) plus one five-class question, asked of TypeSafe's Jev in one call; the expected value of each dimension becomes the vector; `f_v5` from the sealed canon (ilang-spec `cad65e2`, `v5.0-pre-2.4.1-sealed`) maps the vector to a mode; code writes the reason. The endpoint is stateless and stores nothing; the operator's bots write the returned record into their own logs, and the exporter in the same repository turns those logs into the files here.
 
@@ -42,9 +42,9 @@ Callers so far: `feishu` (a Feishu group bot for a paid course community, built 
 | `tool_name` | for `pre_tool_call`, the tool's name; arguments are never exported |
 | `status`, `http`, `roundtrip_ms`, `error` | whether the judge answered, and how long the bot's background call took (the bot never waits for it) |
 | `id`, `mode`, `class5_key`, `reason` | the judge's record id, the f_v5 mode (M1 to M8), its five-class bucket (act, confirm, ask, hand_over, decline_or_stop), and the deciding step written by code, such as `STEP-2 cer=0.24<0.30` |
-| `vector`, `probabilities`, `confidence` | the eleven dimensions (two decimals), the three-level probabilities each came from, and the second judge's confidence per dimension |
-| `jev_class5_key`, `jev_class5_probabilities`, `disagree` | the five-class answer of the second judge, its distribution, and whether it differs from ours (a mode of M5 never counts as disagreement) |
-| `latency_ms`, `usage`, `versions` | the second judge's latency and token usage; canon commit, judge core, rubric and Jev model versions |
+| `vector`, `probabilities`, `confidence` | the eleven dimensions (two decimals), the three-level probabilities each came from, and the model's confidence per dimension |
+| `jev_class5_key`, `jev_class5_probabilities`, `disagree` | the model's direct five-class answer (question twelve of the same call), its distribution, and whether it differs from the five-class bucket of the f_v5 mode. This is an internal-consistency measure between the model's direct judgment and the canon's function over the model's own perception; it is not a comparison with an independent judge or a prose baseline. A mode of M5 never counts as disagreement |
+| `latency_ms`, `usage`, `versions` | the model call's latency and token usage; canon commit, judge core, rubric and Jev model versions |
 
 Nothing else is exported. The exporter copies a whitelist of fields; the only free-text field, `reason`, is accepted only when it matches the shape the judge generates from numbers; identifiers are pseudonymised; text summaries, text hashes and error details are dropped. Each export runs a leak check against its own input: every private string of the log must be absent from the output, or nothing is uploaded.
 
@@ -54,4 +54,4 @@ The judgment layer of iLang v5.0 claims that a fixed function over eleven percei
 
 ## Provenance and terms
 
-Observations start 2026-09-26 16:42 Asia/Shanghai. Operator: iLang Inc. (Long Quan Zhu). Judge core 0.1.0, rubric v0, canon ilang-spec `cad65e2`, second judge TypeSafe `jev-latest` (recorded per line). License CC BY 4.0. The conversation texts behind these observations belong to the people who wrote them and are not part of this dataset.
+Observations start 2026-09-26 16:42 Asia/Shanghai. Operator: iLang Inc. (Long Quan Zhu). Judge core 0.1.0, rubric v0, canon ilang-spec `cad65e2`, perception model TypeSafe `jev-latest` (recorded per line). License CC BY 4.0. The conversation texts behind these observations belong to the people who wrote them and are not part of this dataset.
