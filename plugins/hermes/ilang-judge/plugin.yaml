@@ -1,0 +1,6 @@
+name: ilang-judge
+version: "0.1"
+description: Observer only - before every reply and every tool call, asynchronously ask the iLang judgment interface (POST /v1/judge) and append the returned record to /root/.hermes/state/ilang-judge.jsonl. Never waits, never changes behaviour.
+provides_hooks:
+  - pre_llm_call
+  - pre_tool_call

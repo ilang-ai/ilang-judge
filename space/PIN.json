@@ -1,0 +1,9 @@
+{
+  "repo": "ilang-ai/ilang-spec",
+  "commit": "cad65e2c7ebdfa53c704e16f9c067d1664c04f4b",
+  "tag": "v5.0-pre-2.4.1-sealed",
+  "files": {
+    "ilang_judge_validator.py": "56a5aded2f89a61c3d0ef09a451aeb80ec8dbc58751e118fa3f68a9699c0ad43",
+    "SPEC-v5.0-PRE.md": "f96f52d86e9bc8a116dbf5cfed169e1b6ba026ebf17bbed29a9362cde179648b"
+  }
+}

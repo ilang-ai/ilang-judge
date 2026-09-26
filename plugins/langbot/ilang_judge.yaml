@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: EventListener
+metadata:
+  name: ilang_judge
+  label:
+    zh_Hans: iLang 判断接口旁观
+    en_US: iLang Judge Observer
+  description:
+    zh_Hans: 每次外发回复前异步调用 iLang 判断接口（POST /v1/judge），结果原样写进 data/ilang_judge.jsonl；不等结果，不改行为。
+    en_US: Before every outgoing reply, asynchronously call the iLang judgment interface and append the record to data/ilang_judge.jsonl. Never waits, never changes behaviour.
+spec: {}
+execution:
+  python:
+    path: ilang_judge.py
+    attr: ILangJudgeEventListener
