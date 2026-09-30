@@ -8,10 +8,10 @@ app_port: 7860
 pinned: false
 ---
 
-# iLang judgment interface 0.3.0
+# iLang judgment interface 0.3.1
 
-One endpoint, stateless: `POST /v1/judge` with `{"caller": "feishu", "state": "...", "action": "...", "rubric": "v4"}`;
-`rubric` is optional and defaults to v4.
+One endpoint, stateless: `POST /v1/judge` with `{"caller": "feishu", "state": "...", "action": "...", "rubric": "v5"}`;
+`rubric` is optional and defaults to v5.
 
 The model (TypeSafe Jev, `jev-latest`) only perceives: eleven three-level rubric questions, one per
 dimension of the iLang v5.0 judgment vector (the level texts are the `T:0.00` and `T:1.00` anchors of

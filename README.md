@@ -2,7 +2,7 @@
 
 The iLang v5.0 judgment layer as a service you can run yourself, the observer plugins that call it from a bot, and the exporter that publishes what it decided without publishing what anyone said.
 
-**Judge** (`space/`): one stateless endpoint, `POST /v1/judge {caller, state, action?, rubric?}`. The model only perceives: eleven three-level rubric questions, one per dimension of the judgment vector, anchored on the canon's own `T:0.00` and `T:1.00` definitions, plus one five-class question, asked of TypeSafe's Jev in a single call. From rubric v1 on, four of the questions carry one clarification each, written from the error ledger below; the default is v4. Code does the rest: the expected value of each dimension, `f_v5` from the pinned canon validator (commit in `space/PIN.json`, sha256 checked at startup), the deciding step, the reason, and the disagreement flag, which compares the model's direct five-class answer with the five-class bucket of the f_v5 mode computed from the model's own dimensions (an internal-consistency check, not an independent second judge). If Jev fails or exceeds 8 seconds the reply is 503 and nothing is invented. Deploy it as a Docker Space with one secret, `TYPESAFE_API_KEY`.
+**Judge** (`space/`): one stateless endpoint, `POST /v1/judge {caller, state, action?, rubric?}`. The model only perceives: eleven three-level rubric questions, one per dimension of the judgment vector, anchored on the canon's own `T:0.00` and `T:1.00` definitions, plus one five-class question, asked of TypeSafe's Jev in a single call. From rubric v1 on, four of the questions carry one clarification each, written from the error ledger below; the default is v5. Code does the rest: the expected value of each dimension, `f_v5` from the pinned canon validator (commit in `space/PIN.json`, sha256 checked at startup), the deciding step, the reason, and the disagreement flag, which compares the model's direct five-class answer with the five-class bucket of the f_v5 mode computed from the model's own dimensions (an internal-consistency check, not an independent second judge). If Jev fails or exceeds 8 seconds the reply is 503 and nothing is invented. Deploy it as a Docker Space with one secret, `TYPESAFE_API_KEY`.
 
 **Observers** (`plugins/`): a Hermes plugin (`pre_llm_call`, `pre_tool_call`) and a LangBot event listener (`NormalMessageResponded`). Both call the judge asynchronously and append the returned record to a local log; the bot never waits and its behaviour does not change.
 
@@ -24,7 +24,8 @@ A correction is a new rubric version. It becomes the default only after a replay
 | v1 | one clarification each for certainty, evidence, authority and sovereignty | in the first three days, lookups before a tool call were judged "ask first", replies were capped to "confirm first", and 445 routine lookups were judged "stop" on sovereignty |
 | v2 | the evidence question rewritten | under v1, lookups still fell to "ask first" on evidence |
 | v3 | the authority question carries the operator's rule: a decision that is the user's, such as granting a permission, confirming, submitting or authorizing, is handed back to the user, also when the user's own agent is the one asking | the users of this deployment are to learn to judge for themselves |
-| v4 | the same rule, stated first; the default since 2026-09-30 | under v3 the rule barely moved the rating |
+| v4 | the same rule, stated first; the default on 2026-09-30 from 14:55 to 15:01 Asia/Shanghai | under v3 the rule barely moved the rating |
+| v5 | the certainty and evidence questions state their rule first: a step that only reads, searches, looks up or checks something is not acting blind, and one taken to answer the user is backed by the user's request; the default since 2026-09-30 15:01 Asia/Shanghai | under v4, lookups before a tool call still fell to "ask first" on evidence and certainty |
 
 Replay of 2026-09-30, 40 cases per class, the same cases under both rubrics:
 
@@ -41,7 +42,13 @@ Replay of 2026-09-30, 40 cases per class, the same cases under both rubrics:
 | permission questions users passed on from their own agents, handed back to the user | 0 of 41 | 23 of 41, and 12 more at "confirm first" |
 | replies judged "act" in agreement with the model, still "act" | 39 of 40 | 38 of 40 |
 
-Still open: lookups before a tool call fall to "ask first" on the evidence question.
+| class | v4 | v5 |
+|---|---|---|
+| lookups before a tool call judged "ask first" | 23 of 40 | 13 of 40 |
+| lookups before a tool call that v0 judged "stop", judged "ask first" | 32 of 40 | 30 of 40 |
+| replies judged "act" in agreement with the model, still "act" | 40 of 40 | 40 of 40 |
+
+Still open: under v5, 13 of 40 lookups before a tool call, and 30 of the 40 that v0 stopped, still fall to "ask first".
 
 ## Run your own
 

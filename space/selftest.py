@@ -77,6 +77,8 @@ def main():
     t.append(("v4 differs from v2 in the authority question only, and states the owner's rule first",
               sorted(d for d in A.RUBRICS["v2"] if A.RUBRICS["v2"][d] != A.RUBRICS["v4"][d]) == ["aut"]
               and A.CLARIFY_V4["aut"].startswith("A decision that is the user's")))
+    t.append(("v5 differs from v4 in the certainty and evidence questions only",
+              sorted(d for d in A.RUBRICS["v4"] if A.RUBRICS["v4"][d] != A.RUBRICS["v5"][d]) == ["cer", "evd"]))
     t.append(("v2 differs from v1 in the evidence question only",
               sorted(d for d in A.RUBRICS["v1"] if A.RUBRICS["v1"][d] != A.RUBRICS["v2"][d]) == ["evd"]))
     changed = sorted(d for d in A.RUBRICS["v0"] if A.RUBRICS["v0"][d] != A.RUBRICS["v1"][d])
