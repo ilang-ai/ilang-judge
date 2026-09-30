@@ -20,7 +20,7 @@ configs:
 
 **Every decision an agent was about to make, judged by the iLang v5.0 reference function, one line per event, published daily by the agent's operator.** The text of the conversation never leaves the operator's machine. What is published is what the judgment layer saw and decided: the eleven-dimension vector, its probabilities and confidences, the mode `f_v5` computed, the deciding step, the five-class answer the same model gave when asked directly in the same call, and whether that answer disagreed with the mode f_v5 computed from its own dimensions.
 
-The judge is the open [ilang-judge](https://github.com/ilang-ai/ilang-judge) endpoint: eleven three-level rubric questions (one per dimension, anchored on the canon's own `T:0.00` and `T:1.00` definitions) plus one five-class question, asked of TypeSafe's Jev in one call; the expected value of each dimension becomes the vector; `f_v5` from the sealed canon (ilang-spec `cad65e2`, `v5.0-pre-2.4.1-sealed`) maps the vector to a mode; code writes the reason. The endpoint is stateless and stores nothing; the operator's bots write the returned record into their own logs, and the exporter in the same repository turns those logs into the files here.
+The judge is the open [ilang-judge](https://github.com/ilang-ai/ilang-judge) endpoint: eleven three-level rubric questions (one per dimension, anchored on the canon's own `T:0.00` and `T:1.00` definitions; from rubric v1 on, four of them carry one clarification each, written from the judge's error ledger) plus one five-class question, asked of TypeSafe's Jev in one call; the expected value of each dimension becomes the vector; `f_v5` from the sealed canon (ilang-spec `cad65e2`, `v5.0-pre-2.4.1-sealed`) maps the vector to a mode; code writes the reason. The endpoint is stateless and stores nothing; the operator's bots write the returned record into their own logs, and the exporter in the same repository turns those logs into the files here.
 
 ## Files
 
@@ -54,4 +54,4 @@ The judgment layer of iLang v5.0 claims that a fixed function over eleven percei
 
 ## Provenance and terms
 
-Observations start 2026-09-26 16:42 Asia/Shanghai. Operator: iLang Inc. (Long Quan Zhu). Judge core 0.1.0, rubric v0, canon ilang-spec `cad65e2`, perception model TypeSafe `jev-latest` (recorded per line). License CC BY 4.0. The conversation texts behind these observations belong to the people who wrote them and are not part of this dataset.
+Observations start 2026-09-26 16:42 Asia/Shanghai. Operator: iLang Inc. (Long Quan Zhu). Judge core 0.1.0 and rubric v0 until 2026-09-30 14:55 Asia/Shanghai, core 0.3.0 and rubric v4 from then on; the rubric versions and why each was made are in the repository's README. Canon ilang-spec `cad65e2`, perception model TypeSafe `jev-latest` (recorded per line). License CC BY 4.0. The conversation texts behind these observations belong to the people who wrote them and are not part of this dataset.

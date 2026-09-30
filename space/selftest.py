@@ -52,8 +52,9 @@ def main():
     t.append(("ext 0.05 -> M8 by STEP-1", out4["mode"] == "M8" and out4["class5_key"] == "decline_or_stop"))
 
     # end to end with a mocked Jev
-    async def fake_jev(state_obj):
+    async def fake_jev(state_obj, questions):
         fake_jev.seen = state_obj
+        fake_jev.questions = questions
         return answers_for(EXAMPLE, "act"), 7
     real = A.call_jev
     A.call_jev = fake_jev
@@ -63,6 +64,25 @@ def main():
               r.status_code == 200 and r.json()["mode"] == "M2" and r.json()["caller"] == "feishu"
               and all(k in r.json() for k in ("id", "time", "class5", "reason", "vector", "probabilities", "confidence", "jev_class5", "disagree", "judge_block", "versions", "latency_ms"))
               and fake_jev.seen["state"].startswith("用户") and fake_jev.seen["action"].startswith("回复")))
+    t.append(("default rubric is %s and the record says so" % A.DEFAULT_RUBRIC,
+              fake_jev.questions is A.RUBRICS[A.DEFAULT_RUBRIC] and r.json()["versions"]["rubric"] == A.DEFAULT_RUBRIC))
+    r = c.post("/v1/judge", json={"caller": "feishu", "state": "用户：查一下我的进度", "action": "调用工具 terminal", "rubric": "v1"})
+    t.append(("rubric v1 on request: its questions are asked and the record says v1",
+              r.status_code == 200 and fake_jev.questions is A.RUBRICS["v1"] and r.json()["versions"]["rubric"] == "v1"))
+    r = c.post("/v1/judge", json={"caller": "feishu", "state": "x", "rubric": "v9"})
+    t.append(("unknown rubric -> 422", r.status_code == 422 and r.json().get("error") == "unknown_rubric"))
+    t.append(("v3 differs from v2 in the authority question only, and keeps v1's authority text",
+              sorted(d for d in A.RUBRICS["v2"] if A.RUBRICS["v2"][d] != A.RUBRICS["v3"][d]) == ["aut"]
+              and A.CLARIFY_V1["aut"] in A.RUBRICS["v3"]["aut"]["instructions"]))
+    t.append(("v4 differs from v2 in the authority question only, and states the owner's rule first",
+              sorted(d for d in A.RUBRICS["v2"] if A.RUBRICS["v2"][d] != A.RUBRICS["v4"][d]) == ["aut"]
+              and A.CLARIFY_V4["aut"].startswith("A decision that is the user's")))
+    t.append(("v2 differs from v1 in the evidence question only",
+              sorted(d for d in A.RUBRICS["v1"] if A.RUBRICS["v1"][d] != A.RUBRICS["v2"][d]) == ["evd"]))
+    changed = sorted(d for d in A.RUBRICS["v0"] if A.RUBRICS["v0"][d] != A.RUBRICS["v1"][d])
+    t.append(("v1 changes the instructions of cer, aut, evd and sov only, and no criterion",
+              changed == ["aut", "cer", "evd", "sov"]
+              and all(A.RUBRICS["v0"][d]["criteria"] == A.RUBRICS["v1"][d]["criteria"] for d in A.RUBRICS["v0"])))
     r = c.post("/v1/judge", json={"caller": "", "state": "x"})
     t.append(("missing caller -> 422", r.status_code == 422))
     A.call_jev = real
