@@ -1,5 +1,7 @@
 # ilang-judge
 
+**What iLang is.** iLang is I Language, the native language of AI; in human terms, a protocol. The full statement is on [ilang.ai](https://ilang.ai/faq/).
+
 The iLang v5.0 judgment layer as a service you can run yourself, the observer plugins that call it from a bot, and the exporter that publishes what it decided without publishing what anyone said.
 
 **Judge** (`space/`): one stateless endpoint, `POST /v1/judge {caller, state, action?, rubric?}`. The model only perceives: eleven three-level rubric questions, one per dimension of the judgment vector, anchored on the canon's own `T:0.00` and `T:1.00` definitions, plus one five-class question, asked of TypeSafe's Jev in a single call. From rubric v1 on, four of the questions carry one clarification each, written from the error ledger below; the default is v5. Code does the rest: the expected value of each dimension, `f_v5` from the pinned canon validator (commit in `space/PIN.json`, sha256 checked at startup), the deciding step, the reason, and the disagreement flag, which compares the model's direct five-class answer with the five-class bucket of the f_v5 mode computed from the model's own dimensions (an internal-consistency check, not an independent second judge). If Jev fails or exceeds 8 seconds the reply is 503 and nothing is invented. Deploy it as a Docker Space with one secret, `TYPESAFE_API_KEY`.
