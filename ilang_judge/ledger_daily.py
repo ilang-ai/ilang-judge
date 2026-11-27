@@ -14,6 +14,7 @@ import os
 import re
 
 CST = dt.timezone(dt.timedelta(hours=8))
+PROGRAM_RX = re.compile(r"[A-Za-z0-9_.\-]{1,64}")   # the shape of a program name; anything else in a command is argument text
 
 
 def cause(rec):
@@ -34,13 +35,21 @@ def cause(rec):
                 tool = "terminal:course-progress"
             else:
                 s = re.search(r"([\w.\-]+\.(?:sh|py))", cmd)
-                tool = "terminal:" + (s.group(1) if s else (cmd.split() or ["?"])[0])
+                # without a script name the class is the program, the first word of the command, up to the quote that
+                # closes a one-word command. A first word of any other shape (KEY=value, a path, a quoted string) is
+                # argument text and can be a secret: it is written as "?".
+                first = (cmd.split() or [""])[0].split('"')[0]
+                tool = "terminal:" + (s.group(1) if s else (first if PROGRAM_RX.fullmatch(first) else "?"))
         where = "tool:" + tool
     else:
         where = hook
     rubric = (j.get("versions") or {}).get("rubric", "v0")
-    kind = "gate" if not step.startswith("STEP-4") else "disagree:%s>%s" % (j.get("class5_key") or j.get("class5"),
-                                                                        j.get("jev_class5_key") or j.get("jev_class5"))
+    if not step.startswith("STEP-4"):
+        kind = "gate"
+    elif j.get("disagree"):
+        kind = "disagree:%s>%s" % (j.get("class5_key") or j.get("class5"), j.get("jev_class5_key") or j.get("jev_class5"))
+    else:
+        kind = "band"    # STEP-4 put the sum in the M7 or M8 band and the model's direct answer agreed
     return "%s|%s|%s|%s" % (rubric, step, where, kind)
 
 

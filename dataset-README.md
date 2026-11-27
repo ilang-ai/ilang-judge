@@ -46,7 +46,7 @@ Callers so far: `feishu` (a Feishu group bot for a paid course community, built 
 | `jev_class5_key`, `jev_class5_probabilities`, `disagree` | the model's direct five-class answer (question twelve of the same call), its distribution, and whether it differs from the five-class bucket of the f_v5 mode. This is an internal-consistency measure between the model's direct judgment and the canon's function over the model's own perception; it is not a comparison with an independent judge or a prose baseline. A mode of M5 never counts as disagreement |
 | `latency_ms`, `usage`, `versions` | the model call's latency and token usage; canon commit, judge core, rubric and Jev model versions |
 
-Nothing else is exported. The exporter copies a whitelist of fields; the only free-text field, `reason`, is accepted only when it matches the shape the judge generates from numbers; identifiers are pseudonymised; text summaries, text hashes and error details are dropped. Each export runs a leak check against its own input: every private string of the log must be absent from the output, or nothing is uploaded.
+Nothing else is exported. The exporter copies a whitelist of fields; the only free-text field, `reason`, is accepted only when it matches the shape the judge generates from numbers; identifiers are pseudonymised; text summaries, text hashes and error details are dropped. From exporter 0.3.2 each export runs a leak check against its own input before it writes anything (the observations published before it came from exporter 0.3.1, which wrote first and then checked the whole text): no private string of the log may occur in a value of the output, or nothing is written and so nothing is uploaded.
 
 ## Why publish this
 

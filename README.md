@@ -10,7 +10,7 @@ The iLang v5.0 judgment layer as a service you can run yourself, the observer pl
 
 **Exporter** (`ilang_judge/export.py`, `upload.py`): turns that private log into public per-event observations by copying a whitelist of fields, replacing identifiers with HMAC pseudonyms (the salt stays on your machine), keeping the only free-text field (`reason`) just when it has the shape the judge generates from numbers, and running a leak check against the real input before anything is uploaded. Our own stream is the public dataset [i-Lang/ilang-judge-observations](https://huggingface.co/datasets/i-Lang/ilang-judge-observations).
 
-**Client** (`ilang_judge/client.py`): `Judge(url, token).judge(caller, state, action)`.
+**Client** (`ilang_judge/client.py`): `Judge(url, token).judge(caller, state, action, rubric)`; `rubric` is optional and names the rubric version.
 
 **Ledger** (`ilang_judge/ledger_daily.py`): the book of errors, kept every day on each bot's machine.
 
@@ -29,7 +29,7 @@ A correction is a new rubric version. It becomes the default only after a replay
 | v4 | the same rule, stated first; the default on 2026-09-30 from 14:55 to 15:01 Asia/Shanghai | under v3 the rule barely moved the rating |
 | v5 | the certainty and evidence questions state their rule first: a step that only reads, searches, looks up or checks something is not acting blind, and one taken to answer the user is backed by the user's request; the default since 2026-09-30 15:01 Asia/Shanghai | under v4, lookups before a tool call still fell to "ask first" on evidence and certainty |
 
-Replay of 2026-09-30, 40 cases per class, the same cases under both rubrics:
+Replay of 2026-09-30, 40 cases per class (41 in the class of permission questions), the same cases under both rubrics:
 
 | class | v0 | v2 |
 |---|---|---|
@@ -58,5 +58,7 @@ Still open: under v5, 13 of 40 lookups before a tool call, and 30 of the 40 that
 2. Call it: `python -c "from ilang_judge.client import Judge; print(Judge('https://<space>.hf.space', token='hf_...').judge('mybot', 'user message with recent context', 'what the bot is about to do'))"`.
 3. Log every record as returned. Export daily: `python -m ilang_judge.export --log bot.jsonl --caller mybot --salt /path/to/salt --out export --check-leaks`, then `python -m ilang_judge.upload --export export --repo <your dataset> --token-file /path/to/token`.
 4. Keep the ledger daily: `python ilang_judge/ledger_daily.py --log bot.jsonl --out ledger`.
+
+Tests for the exporter, the ledger, the client and the release workflow: `python -m unittest discover -s tests`. They need no network and no key.
 
 Canon: [ilang-spec](https://github.com/ilang-ai/ilang-spec), sealed v5.0 Pre 2.4.1. The record format returned by the judge is the observation schema, version 1; see the dataset card for every field. MIT.

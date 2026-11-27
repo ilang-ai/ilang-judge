@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""iLang judgment interface, MVP 0.1.0. One endpoint: POST /v1/judge.
+"""iLang judgment interface, MVP; the version is CORE_VERSION below. One endpoint: POST /v1/judge.
 
 Stateless. The model (TypeSafe Jev) only perceives: eleven three-level rubric questions, one per
 dimension of the iLang v5.0 judgment vector, plus one five-class question. Code does the rest:

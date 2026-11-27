@@ -10,6 +10,11 @@ Privacy is enforced by construction, not by deletion:
     the judge generates from numbers (REASON_RX); anything else is dropped;
   * tool names are kept only if they look like identifiers.
 The exporter never reads the message text fields (state_head, action_head, state_sha1, detail).
+With --check-leaks it reads them, only to compare: no private string of the log (the
+text fields and the raw ids, six characters or longer) may occur in a value about to be written.
+Field names are not compared: they are the schema's own words, not anybody's text. The check
+runs before anything is written; on a hit nothing is written, so the export directory holds
+nothing of the failed run for upload.py to pick up.
 
 Usage:
   python -m ilang_judge.export --log /root/.hermes/state/ilang-judge.jsonl --caller feishu \
@@ -81,6 +86,21 @@ def observation(rec, caller, salt, tz):
     return out
 
 
+def values(x):
+    """Every value in x, at every depth, as text. Field names are left out: this module and the
+    judge write them, nobody's message does, so a message that is the word `status` is not a leak."""
+    if isinstance(x, dict):
+        for v in x.values():
+            yield from values(v)
+    elif isinstance(x, (list, tuple)):
+        for v in x:
+            yield from values(v)
+    elif isinstance(x, str):
+        yield x
+    elif x is not None:
+        yield json.dumps(x)
+
+
 def daily_summary(rows, caller, day):
     ok = [r for r in rows if r["status"] == "ok" and r.get("mode")]
     lat = sorted(r["latency_ms"] for r in ok if isinstance(r.get("latency_ms"), int))
@@ -116,7 +136,8 @@ def main():
     ap.add_argument("--all-days", action="store_true", help="export every day present in the log")
     ap.add_argument("--tz", default="Asia/Shanghai")
     ap.add_argument("--check-leaks", action="store_true",
-                    help="after writing, verify that no private string of the input (text fields, raw ids) occurs in the output")
+                    help="before writing, verify that no private string of the input (text fields, raw ids) occurs in a value "
+                         "of the output; on a hit nothing is written")
     a = ap.parse_args()
     tz = ZoneInfo(a.tz) if ZoneInfo else None
     salt = open(a.salt, "rb").read().strip()
@@ -141,22 +162,24 @@ def main():
     else:
         days = [a.date or (datetime.now(tz) - timedelta(days=1)).strftime("%Y-%m-%d")]
     written = []
+    files = []      # (path, text, newline) of every file of this run; nothing is on disk until the check has passed
+    content = []    # the same content as objects, which is what the leak check reads
     for day in days:
         rows = by_day.get(day, [])
         if not rows:
             continue
-        os.makedirs(os.path.join(a.out, "data", a.caller), exist_ok=True)
-        os.makedirs(os.path.join(a.out, "daily", a.caller), exist_ok=True)
-        with open(os.path.join(a.out, "data", a.caller, day + ".jsonl"), "w", encoding="utf-8", newline="\n") as f:
-            for r in rows:
-                f.write(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n")
-        json.dump(daily_summary(rows, a.caller, day), open(os.path.join(a.out, "daily", a.caller, day + ".json"), "w", encoding="utf-8"),
-                  ensure_ascii=False, indent=1, sort_keys=True)
+        summary = daily_summary(rows, a.caller, day)
+        files.append((os.path.join(a.out, "data", a.caller, day + ".jsonl"),
+                      "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows), "\n"))
+        files.append((os.path.join(a.out, "daily", a.caller, day + ".json"),
+                      json.dumps(summary, ensure_ascii=False, indent=1, sort_keys=True), None))
+        # the summary keeps each versions object as one JSON string; the check reads the object
+        content.append((rows, dict(summary, versions=[json.loads(v) for v in summary["versions"]])))
         written.append((day, len(rows), day == today))
     result = {"caller": a.caller, "written": [{"day": d, "rows": n, "partial_today": p} for d, n, p in written]}
     if a.check_leaks:
         # the leak check uses the real input: every private string of at least six characters
-        # must be absent from every file written for the exported days
+        # must be absent from every value of every file of the exported days
         private = set()
         with open(a.log, encoding="utf-8") as f:
             for line in f:
@@ -169,15 +192,18 @@ def main():
                     v = rec.get(k)
                     if v and len(str(v)) >= 6:
                         private.add(str(v))
-        blob = ""
-        for d, _, _ in written:
-            for sub, ext in (("data", ".jsonl"), ("daily", ".json")):
-                blob += open(os.path.join(a.out, sub, a.caller, d + ext), encoding="utf-8").read()
+        blob = "\0".join(values(content))
         leaked = sorted(s for s in private if s in blob)
         result["leak_check"] = {"private_strings": len(private), "leaked": len(leaked)}
         if leaked:
+            result["written"] = []
             print(json.dumps(result, ensure_ascii=False))
-            raise SystemExit("LEAK: %d private strings found in the output; nothing should be uploaded" % len(leaked))
+            raise SystemExit("LEAK: %d private strings found in the export of %s; nothing was written"
+                             % (len(leaked), ", ".join(d for d, _, _ in written)))
+    for path, text, newline in files:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline=newline) as f:
+            f.write(text)
     print(json.dumps(result, ensure_ascii=False))
 
 

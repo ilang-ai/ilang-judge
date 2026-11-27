@@ -4,6 +4,7 @@
   from ilang_judge.client import Judge
   j = Judge("https://<your-space>.hf.space", token="hf_...")      # the Space owner's token if the Space is private
   record = j.judge(caller="mybot", state="the user's message with recent context", action="what the bot is about to do")
+  replay = j.judge(caller="mybot", state="...", action="...", rubric="v4")   # name a rubric; without one the service uses its default
 
 The record is the full observation the endpoint returns (mode, class5, reason, vector,
 probabilities, confidence, jev_class5, disagree, judge_block, versions, latency_ms). Write it to
@@ -31,10 +32,12 @@ class Judge:
             h["Authorization"] = "Bearer " + self.token
         return h
 
-    def judge(self, caller, state, action=None):
+    def judge(self, caller, state, action=None, rubric=None):
         payload = {"caller": caller, "state": state}
         if action is not None:
             payload["action"] = action
+        if rubric is not None:
+            payload["rubric"] = rubric
         req = urllib.request.Request(self.base_url + "/v1/judge", data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
                                      headers=self._headers(), method="POST")
         try:

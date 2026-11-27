@@ -10,8 +10,8 @@ authors:
 repository-code: "https://github.com/ilang-ai/ilang-judge"
 url: "https://huggingface.co/datasets/i-Lang/ilang-judge-observations"
 license: MIT
-version: "0.3.1"
-date-released: "2026-09-30"
+version: "0.3.2"
+date-released: "2026-11-27"
 keywords:
   - iLang
   - judgment
