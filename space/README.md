@@ -10,6 +10,8 @@ pinned: false
 
 # iLang judgment interface 0.3.1
 
+The judge core is 0.3.1; the repository release is 0.3.2 (exporter changes only).
+
 One endpoint, stateless: `POST /v1/judge` with `{"caller": "feishu", "state": "...", "action": "...", "rubric": "v5"}`;
 `rubric` is optional and defaults to v5.
 

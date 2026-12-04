@@ -1,0 +1,35 @@
+{
+  "title": "ilang-judge: the iLang v5.0 judgment layer as a service, with observer plugins and a privacy-preserving exporter",
+  "description": "<p>What iLang is. iLang is I Language, the native language of AI; in human terms, a protocol. The full statement is on ilang.ai.</p>",
+  "version": "0.3.2",
+  "upload_type": "software",
+  "license": "MIT",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Zhu, Long Quan",
+      "orcid": "0009-0004-4540-8082",
+      "affiliation": "iLang Inc."
+    }
+  ],
+  "keywords": [
+    "iLang",
+    "judgment",
+    "AI agents",
+    "evaluation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/ilang-ai/ilang-judge",
+      "relation": "isSupplementTo",
+      "resource_type": "software",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.21821452",
+      "relation": "requires",
+      "resource_type": "publication-technicalnote",
+      "scheme": "doi"
+    }
+  ]
+}

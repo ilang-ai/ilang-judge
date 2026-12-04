@@ -1,5 +1,7 @@
 # ilang-judge
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23065587.svg)](https://doi.org/10.5281/zenodo.23065587)
+
 **What iLang is.** iLang is I Language, the native language of AI; in human terms, a protocol. The full statement is on [ilang.ai](https://ilang.ai/faq/).
 
 The iLang v5.0 judgment layer as a service you can run yourself, the observer plugins that call it from a bot, and the exporter that publishes what it decided without publishing what anyone said.
@@ -61,4 +63,8 @@ Still open: under v5, 13 of 40 lookups before a tool call, and 30 of the 40 that
 
 Tests for the exporter, the ledger, the client and the release workflow: `python -m unittest discover -s tests`. They need no network and no key.
 
-Canon: [ilang-spec](https://github.com/ilang-ai/ilang-spec), sealed v5.0 Pre 2.4.1. The record format returned by the judge is the observation schema, version 1; see the dataset card for every field. MIT.
+Canon: [ilang-spec](https://github.com/ilang-ai/ilang-spec), current release 5.1.3; this judge is pinned to the sealed v5.0 Pre 2.4.1 validator (space/PIN.json). The record format returned by the judge is the observation schema, version 1; see the dataset card for every field. MIT.
+
+## Citation
+
+[CITATION.cff](CITATION.cff); Zenodo archives each release. Concept DOI [10.5281/zenodo.23065587](https://doi.org/10.5281/zenodo.23065587) (all versions).
