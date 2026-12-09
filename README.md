@@ -63,7 +63,7 @@ Still open: under v5, 13 of 40 lookups before a tool call, and 30 of the 40 that
 
 Tests for the exporter, the ledger, the client and the release workflow: `python -m unittest discover -s tests`. They need no network and no key.
 
-Canon: [ilang-spec](https://github.com/ilang-ai/ilang-spec), current release 5.1.3; this judge is pinned to the sealed v5.0 Pre 2.4.1 validator (space/PIN.json). The record format returned by the judge is the observation schema, version 1; see the dataset card for every field. MIT.
+Canon: [ilang-spec](https://github.com/ilang-ai/ilang-spec); its version table names the current release. This judge is pinned to the sealed v5.0 Pre 2.4.1 validator (space/PIN.json), whose f_v5, weights and thresholds are the current canon's byte for byte; it computes f_v5 alone and applies no MODULE::ROUTING row. The record format returned by the judge is the observation schema, version 1; see the dataset card for every field. MIT.
 
 ## Citation
 
